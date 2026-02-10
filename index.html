@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>亲启 — 你的私域运营，从此有了搭档</title>
+<meta name="description" content="AI 驱动的私域运营助手，30 秒生成高转化话术。"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600;700;900&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════════════════
+   RESET
+   ══════════════════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth}
+body{overflow-x:hidden;background:#08080a;color:#fff;font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+::selection{background:rgba(79,70,229,.3);color:#fff}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:transparent}
+img{display:block;max-width:100%}
+
+/* ══════════════════════════════════════════════════════════
+   TOKENS
+   ══════════════════════════════════════════════════════════ */
+:root{
+  --dark:#08080a;
+  --dark-2:#111113;
+  --dark-3:#19191c;
+  --light:#f8f7f4;
+  --light-2:#eeedea;
+  --light-3:#e2e0dc;
+  --accent:#6366f1;
+  --accent-bright:#818cf8;
+  --accent-glow:rgba(99,102,241,.15);
+  --accent-glow-strong:rgba(99,102,241,.25);
+  --text-white:#f0eff0;
+  --text-white-2:rgba(240,239,240,.6);
+  --text-white-3:rgba(240,239,240,.35);
+  --text-dark:#1a1918;
+  --text-dark-2:#555350;
+  --text-dark-3:#8a8784;
+  --serif:"Noto Serif SC",Georgia,"STSong","SimSun",serif;
+  --sans:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --ease:cubic-bezier(.25,.46,.45,.94);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION — minimal, floating
+   ══════════════════════════════════════════════════════════ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:20px 40px;display:flex;align-items:center;justify-content:space-between;transition:all .5s var(--ease)}
+.nav.scrolled{padding:12px 40px;background:rgba(8,8,10,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#818cf8);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(99,102,241,.3)}
+.nav-mark svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8}
+.nav-wordmark{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:-.02em}
+.nav-links{display:flex;gap:36px}
+.nav-links a{font-size:14px;font-weight:400;color:rgba(255,255,255,.75);transition:color .3s}
+.nav-links a:hover{color:#fff}
+.nav-cta{font-size:13px;font-weight:600;color:var(--dark);padding:9px 24px;border-radius:980px;background:#fff;border:none;transition:all .3s var(--ease-spring);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.nav-cta:hover{background:#f0f0f0;transform:scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-login{font-size:13px;font-weight:500;color:rgba(255,255,255,.8);padding:9px 20px;border-radius:980px;border:1px solid rgba(255,255,255,.18);transition:all .3s}
+.nav-login:hover{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+@media(max-width:768px){
+  .nav{padding:16px 20px}
+  .nav.scrolled{padding:10px 20px}
+  .nav-links{display:none}
+}
+
+/* ══════════════════════════════════════════════════════════
+   REVEAL SYSTEM
+   ══════════════════════════════════════════════════════════ */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out)}
+.rv.vis{opacity:1;transform:none}
+.rv-d1{transition-delay:.1s}.rv-d2{transition-delay:.22s}.rv-d3{transition-delay:.34s}
+.rv-d4{transition-delay:.46s}.rv-d5{transition-delay:.58s}
+
+/* ══════════════════════════════════════════════════════════
+   ACT 1 — THE PAIN
+   ══════════════════════════════════════════════════════════ */
+.act1{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--dark)}
+.act1::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(99,102,241,.04),transparent);pointer-events:none}
+/* Simulated "empty chat input" */
+.act1-cursor-box{margin-bottom:56px;padding:16px 24px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02);min-width:320px;display:flex;align-items:center;gap:2px}
+.act1-cursor-placeholder{font-size:15px;color:rgba(255,255,255,.15);font-weight:300}
+.act1-cursor{display:inline-block;width:2px;height:20px;background:var(--accent-bright);border-radius:1px;animation:cursorBlink 1s step-end infinite}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+.act1 h1{font-family:var(--serif);font-size:clamp(36px,7vw,80px);font-weight:700;text-align:center;line-height:1.1;letter-spacing:-.04em;max-width:700px;padding:0 20px}
+.act1 h1 .line2{display:block;color:var(--text-white-3);font-weight:300;font-size:.6em;margin-top:12px;letter-spacing:-.02em}
+.act1-scroll{position:absolute;bottom:40px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-white-3);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.act1-scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--accent-bright),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1)}}
+
+/* Unread chat indicators */
+.act1-unreads{display:flex;align-items:center;gap:12px;margin-bottom:40px;opacity:0;animation:fadeInUnreads 1.2s var(--ease-out) .3s forwards}
+@keyframes fadeInUnreads{to{opacity:1}}
+.act1-unread{position:relative;display:flex;align-items:center;justify-content:center}
+.act1-unread-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;color:rgba(255,255,255,.35);font-weight:500}
+.act1-unread-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 6px rgba(239,68,68,.4)}
+.act1-unread-more{font-size:13px;color:var(--text-white-3);margin-left:4px;font-weight:400}
+
+/* ══════════════════════════════════════════════════════════
+   ACT 2 — THE MAGIC
+   ══════════════════════════════════════════════════════════ */
+.act2{position:relative;padding:160px 0 120px;overflow:hidden}
+/* Gradient transition: dark to light */
+.act2-gradient{position:absolute;top:0;left:0;right:0;height:300px;background:linear-gradient(to bottom,var(--dark),var(--light));pointer-events:none;z-index:1}
+.act2-bg{position:absolute;inset:0;background:var(--light);z-index:0}
+.act2-content{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 40px}
+
+.act2-intro{text-align:center;margin-bottom:72px}
+.act2-eyebrow{font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.act2-intro h2{font-family:var(--serif);font-size:clamp(28px,4.5vw,52px);font-weight:600;color:var(--text-dark);line-height:1.2;letter-spacing:-.03em}
+.act2-intro h2 em{font-style:normal;color:var(--accent)}
+
+/* Product mockup — the hero moment */
+.product-frame{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 16px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.07),0 60px 120px rgba(0,0,0,.04);overflow:hidden;border:1px solid rgba(0,0,0,.06);position:relative}
+.product-frame::after{content:'';position:absolute;inset:-1px;border-radius:21px;background:linear-gradient(135deg,rgba(99,102,241,.15),transparent 40%,transparent 60%,rgba(99,102,241,.08));pointer-events:none;z-index:10}
+.pf-bar{height:48px;background:linear-gradient(180deg,#fafafa,#f6f6f6);border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;padding:0 18px;position:relative}
+.pf-dots{display:flex;gap:7px}
+.pf-dot{width:11px;height:11px;border-radius:50%}
+.pf-dot:nth-child(1){background:#ff5f57}.pf-dot:nth-child(2){background:#febc2e}.pf-dot:nth-child(3){background:#28c840}
+.pf-url{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:#aaa;background:rgba(0,0,0,.04);padding:4px 20px;border-radius:8px}
+
+.pf-body{display:flex;min-height:480px;background:#f5f4f1}
+
+/* Sidebar mock */
+.pf-sidebar{width:56px;background:#faf9f7;border-right:1px solid rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:8px;flex-shrink:0}
+.pf-sb-logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#818cf8);margin-bottom:14px;box-shadow:0 2px 8px rgba(99,102,241,.25)}
+.pf-sb-icon{width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.04);transition:background .2s}
+.pf-sb-icon.active{background:rgba(99,102,241,.08)}
+
+/* Main content mock */
+.pf-main{flex:1;display:flex;flex-direction:column;padding:40px 48px 40px}
+
+.pf-greeting{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--text-dark);margin-bottom:32px;text-align:center}
+
+.pf-card{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.06);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.03);max-width:580px;margin:0 auto;width:100%}
+.pf-input-area{position:relative;min-height:52px;border-radius:10px;background:#f6f5f3;border:1px solid rgba(0,0,0,.04);margin-bottom:16px;padding:14px 16px;overflow:hidden}
+.pf-typed{font-size:14.5px;color:var(--text-dark-2);line-height:1.6;font-family:var(--sans)}
+.pf-typed .pf-caret{display:inline-block;width:2px;height:16px;background:var(--accent);border-radius:1px;vertical-align:text-bottom;margin-left:1px;animation:cursorBlink 1s step-end infinite}
+.pf-toolbar{display:flex;align-items:center;gap:10px}
+.pf-tag{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:500}
+.pf-tag--scene{background:rgba(99,102,241,.07);color:var(--accent)}
+.pf-tag--mode{background:rgba(0,0,0,.04);color:var(--text-dark-3)}
+.pf-toolbar-spacer{flex:1}
+.pf-send{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#818cf8);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(99,102,241,.3);transition:transform .2s var(--ease-spring)}
+.pf-send:hover{transform:scale(1.08)}
+.pf-send svg{stroke:#fff;width:15px;height:15px;fill:none;stroke-width:2.5}
+
+/* Generated content area */
+.pf-result{max-width:580px;margin:28px auto 0;width:100%;opacity:0;transform:translateY(12px);transition:all .5s var(--ease-out)}
+.pf-result.show{opacity:1;transform:none}
+.pf-result-bubble{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.06);padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.02)}
+.pf-result-text{font-size:14.5px;color:var(--text-dark-2);line-height:2;white-space:pre-wrap}
+.pf-result-text .emoji{margin-right:6px}
+.pf-result-actions{display:flex;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,.05);opacity:0;transform:translateY(4px);transition:all .4s var(--ease-out) .3s}
+.pf-result-actions.show{opacity:1;transform:none}
+.pf-action-btn{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:980px;font-size:12px;color:var(--text-dark-3);border:1px solid rgba(0,0,0,.08);transition:all .2s}
+.pf-action-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(99,102,241,.04)}
+.pf-action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+
+@media(max-width:768px){
+  .act2{padding:100px 0 80px}
+  .act2-content{padding:0 16px}
+  .pf-body{flex-direction:column;min-height:auto}
+  .pf-sidebar{flex-direction:row;width:100%;height:48px;padding:0 12px;border-right:none;border-bottom:1px solid rgba(0,0,0,.05)}
+  .pf-sb-logo{margin-bottom:0;margin-right:12px}
+  .pf-main{padding:24px 20px}
+  .pf-greeting{font-size:20px}
+  .pf-url{display:none}
+}
+
+/* ══════════════════════════════════════════════════════════
+   ACT 3 — THE DEPTH (Scroll-driven scenes)
+   ══════════════════════════════════════════════════════════ */
+.act3{background:var(--light);padding:140px 0 160px;position:relative}
+.act3::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.06),transparent)}
+.act3-container{max-width:1100px;margin:0 auto;padding:0 40px}
+.act3-header{text-align:center;margin-bottom:100px}
+.act3-header .eyebrow{font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.act3-header h2{font-family:var(--serif);font-size:clamp(28px,4vw,48px);font-weight:600;color:var(--text-dark);line-height:1.2;letter-spacing:-.03em;margin-bottom:16px}
+.act3-header p{font-size:16px;color:var(--text-dark-3);max-width:420px;margin:0 auto;font-weight:300;line-height:1.7}
+
+/* Scroll-driven layout */
+.act3-scroll{display:flex;gap:80px;position:relative}
+.act3-sticky{flex:0 0 52%;position:sticky;top:120px;height:fit-content}
+.act3-scenes{flex:1;display:flex;flex-direction:column;gap:0}
+
+/* Scene card (right side) */
+.scene-block{min-height:70vh;display:flex;align-items:center;padding:40px 0}
+.scene-inner{opacity:.25;transform:translateY(20px);transition:all .6s var(--ease-out)}
+.scene-block.active .scene-inner{opacity:1;transform:none}
+.scene-cat{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.scene-title{font-family:var(--serif);font-size:clamp(22px,3vw,32px);font-weight:600;color:var(--text-dark);line-height:1.25;letter-spacing:-.02em;margin-bottom:14px}
+.scene-desc{font-size:15px;color:var(--text-dark-3);line-height:1.8;margin-bottom:24px;font-weight:300}
+.scene-tags{display:flex;flex-wrap:wrap;gap:6px}
+.scene-tag{padding:6px 16px;border-radius:980px;font-size:12.5px;color:var(--text-dark-2);border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.6);font-weight:400;transition:all .25s}
+.scene-tag:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Sticky demo panel (left side) */
+.demo-panel{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.06);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.03),0 12px 40px rgba(0,0,0,.06)}
+.demo-bar{padding:14px 20px;border-bottom:1px solid rgba(0,0,0,.05);display:flex;align-items:center;gap:8px}
+.demo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.5}
+.demo-label{font-size:13px;font-weight:500;color:var(--text-dark-2);transition:all .3s}
+.demo-body{padding:24px;min-height:300px}
+.demo-line{font-size:14px;color:var(--text-dark-2);line-height:2.1;opacity:0;transform:translateX(-8px);transition:all .45s var(--ease-out);white-space:pre-wrap}
+.demo-line.typed{opacity:1;transform:none}
+.demo-line .em{margin-right:6px;display:inline}
+
+@media(max-width:900px){
+  .act3-scroll{flex-direction:column;gap:32px}
+  .act3-sticky{position:relative;top:auto;flex:none}
+  .scene-block{min-height:auto;padding:32px 0}
+}
+
+/* ══════════════════════════════════════════════════════════
+   ACT 4 — THE PROOF
+   ══════════════════════════════════════════════════════════ */
+.act4{background:var(--light-2);padding:120px 0;position:relative}
+.act4::before,.act4::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.06),transparent)}
+.act4::before{top:0}.act4::after{bottom:0}
+.act4-container{max-width:1000px;margin:0 auto;padding:0 40px}
+
+.act4-numbers{display:flex;justify-content:center;gap:clamp(32px,8vw,100px);margin-bottom:80px}
+.act4-stat{text-align:center}
+.act4-num{font-family:var(--sans);font-size:clamp(56px,12vw,110px);font-weight:700;letter-spacing:-.06em;line-height:1;color:var(--text-dark);margin-bottom:8px;display:flex;align-items:baseline;justify-content:center}
+.act4-num .pct{font-size:1em;font-weight:300;margin-left:2px;color:var(--accent)}
+.act4-unit{font-size:14px;color:var(--text-dark-3);font-weight:400;letter-spacing:.02em}
+
+.act4-divider{width:48px;height:1px;background:rgba(0,0,0,.1);margin:0 auto 56px}
+
+/* 3-card testimonials */
+.act4-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:0 auto}
+.act4-card{background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:28px 24px;transition:all .4s var(--ease)}
+.act4-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.06)}
+.act4-card-stars{color:var(--accent);font-size:14px;letter-spacing:2px;margin-bottom:16px}
+.act4-card-text{font-size:14.5px;color:var(--text-dark-2);line-height:1.85;margin-bottom:24px;font-weight:300}
+.act4-card-author{display:flex;align-items:center;gap:12px}
+.act4-card-avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.act4-card-avatar svg{width:100%;height:100%}
+.act4-card-name{font-size:14px;font-weight:600;color:var(--text-dark)}
+.act4-card-role{font-size:12px;color:var(--text-dark-3);margin-top:2px}
+@media(max-width:768px){.act4-cards{grid-template-columns:1fr;max-width:400px;margin:0 auto}}
+
+/* ══════════════════════════════════════════════════════════
+   ACT 5 — THE CALL (Interactive)
+   ══════════════════════════════════════════════════════════ */
+.act5{background:var(--dark);padding:140px 0 100px;position:relative;overflow:hidden}
+.act5::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(99,102,241,.06) 0%,transparent 70%);pointer-events:none}
+.act5-container{max-width:680px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+.act5-header{text-align:center;margin-bottom:56px}
+.act5-header h2{font-family:var(--serif);font-size:clamp(30px,5vw,52px);font-weight:600;color:#fff;line-height:1.15;letter-spacing:-.03em;margin-bottom:16px}
+.act5-header p{font-size:16px;color:var(--text-white-2);font-weight:300;line-height:1.7}
+
+/* Interactive generation box */
+.try-box{background:var(--dark-2);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:28px;box-shadow:0 4px 24px rgba(0,0,0,.3);transition:border-color .3s,box-shadow .3s}
+.try-box:focus-within{border-color:rgba(99,102,241,.3);box-shadow:0 4px 24px rgba(0,0,0,.3),0 0 0 1px rgba(99,102,241,.2)}
+.try-input{width:100%;min-height:60px;background:transparent;border:none;outline:none;resize:none;font-size:16px;color:var(--text-white);line-height:1.7;font-family:var(--sans);caret-color:var(--accent-bright)}
+.try-input::placeholder{color:var(--text-white-3);font-weight:300}
+.try-toolbar{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.05)}
+.try-hint{font-size:12px;color:var(--text-white-3)}
+.try-btn{padding:10px 28px;border-radius:980px;background:linear-gradient(135deg,var(--accent),#818cf8);color:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;transition:all .3s var(--ease-spring);box-shadow:0 2px 12px rgba(99,102,241,.3)}
+.try-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 6px 24px rgba(99,102,241,.4)}
+.try-btn:disabled{opacity:.5;pointer-events:none}
+.try-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
+.try-btn .spinner{display:none;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+.try-btn.loading .spinner{display:block}
+.try-btn.loading svg{display:none}
+.try-btn.loading{pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Generated output */
+.try-output{margin-top:20px;display:none}
+.try-output.show{display:block;animation:fadeUp .5s var(--ease-out)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.try-output-bubble{background:var(--dark-3);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:24px}
+.try-output-text{font-size:14.5px;color:var(--text-white-2);line-height:2.1;white-space:pre-wrap}
+.try-output-caret{display:inline-block;width:2px;height:15px;background:var(--accent-bright);border-radius:1px;vertical-align:text-bottom;margin-left:1px;animation:cursorBlink 1s step-end infinite}
+.try-output-actions{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);opacity:0;transition:opacity .5s}
+.try-output-actions.show{opacity:1}
+.try-cta-main{padding:10px 28px;border-radius:980px;background:#fff;color:var(--dark);font-size:14px;font-weight:600;transition:all .3s var(--ease-spring)}
+.try-cta-main:hover{transform:scale(1.04);box-shadow:0 4px 20px rgba(255,255,255,.15)}
+.try-cta-secondary{font-size:13px;color:var(--text-white-3);transition:color .3s}
+.try-cta-secondary:hover{color:#fff}
+
+.act5-note{text-align:center;margin-top:40px;font-size:12px;color:var(--text-white-3)}
+
+/* Scenario quick-select chips */
+.try-scenes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.try-scene-chip{padding:10px 20px;border-radius:980px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:all .3s var(--ease);cursor:pointer}
+.try-scene-chip:hover{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+.try-scene-chip.active{color:#fff;border-color:var(--accent);background:var(--accent-glow);box-shadow:0 0 16px rgba(99,102,241,.15)}
+
+/* ══════════════════════════════════════════════════════════
+   FOOTER — high contrast
+   ══════════════════════════════════════════════════════════ */
+.footer{background:var(--dark);border-top:1px solid rgba(255,255,255,.08);padding:40px 0 32px}
+.footer-inner{max-width:1100px;margin:0 auto;padding:0 40px;display:flex;align-items:center;justify-content:space-between}
+.footer-brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:600;font-size:14px;color:rgba(255,255,255,.8)}
+.footer-links{display:flex;gap:24px;font-size:13px;color:rgba(255,255,255,.5)}
+.footer-links a:hover{color:#fff}
+.footer-copy{font-size:11px;color:rgba(255,255,255,.35)}
+@media(max-width:768px){
+  .footer-inner{flex-direction:column;gap:16px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVIGATION ══════════ -->
+<nav class="nav" id="nav">
+  <div class="nav-brand">
+    <div class="nav-mark"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+    <span class="nav-wordmark">亲启</span>
+  </div>
+  <div class="nav-links">
+    <a href="#act2">产品</a>
+    <a href="#act3">场景</a>
+    <a href="#act4">案例</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-login" onclick="window.location.href='/app'">登录</button>
+    <button class="nav-cta" onclick="document.getElementById('act5').scrollIntoView({behavior:'smooth'})">免费体验</button>
+  </div>
+</nav>
+
+<!-- ══════════ ACT 1 — THE PAIN ══════════ -->
+<section class="act1" id="act1">
+  <!-- Unread chat indicators -->
+  <div class="act1-unreads rv">
+    <div class="act1-unread"><span class="act1-unread-avatar">王</span><span class="act1-unread-badge">3</span></div>
+    <div class="act1-unread"><span class="act1-unread-avatar">李</span><span class="act1-unread-badge">1</span></div>
+    <div class="act1-unread"><span class="act1-unread-avatar">张</span><span class="act1-unread-badge">5</span></div>
+    <div class="act1-unread"><span class="act1-unread-avatar">赵</span><span class="act1-unread-badge">2</span></div>
+    <div class="act1-unread-more">+46</div>
+  </div>
+  <div class="act1-cursor-box rv rv-d1">
+    <span class="act1-cursor-placeholder">新加的客户发什么好呢…</span>
+    <span class="act1-cursor"></span>
+  </div>
+  <h1 class="rv rv-d2">
+    200 条私聊等着回复
+    <span class="line2">每一条都不能一样</span>
+  </h1>
+  <div class="act1-scroll">
+    <div class="act1-scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ══════════ ACT 2 — THE MAGIC ══════════ -->
+<section class="act2" id="act2">
+  <div class="act2-bg"></div>
+  <div class="act2-gradient"></div>
+  <div class="act2-content">
+    <div class="act2-intro rv">
+      <div class="act2-eyebrow">Introducing QinQi</div>
+      <h2>如果每一条<br/>都有人<em>帮你写</em>呢？</h2>
+    </div>
+
+    <div class="product-frame rv rv-d2">
+      <div class="pf-bar">
+        <div class="pf-dots"><div class="pf-dot"></div><div class="pf-dot"></div><div class="pf-dot"></div></div>
+        <div class="pf-url">qinqi.app</div>
+      </div>
+      <div class="pf-body">
+        <div class="pf-sidebar">
+          <div class="pf-sb-logo"></div>
+          <div class="pf-sb-icon active"></div>
+          <div class="pf-sb-icon"></div>
+          <div class="pf-sb-icon"></div>
+        </div>
+        <div class="pf-main">
+          <div class="pf-greeting">你的私域运营，从此有了搭档</div>
+          <div class="pf-card">
+            <div class="pf-input-area">
+              <div class="pf-typed"><span id="act2TypedText"></span><span class="pf-caret" id="act2Caret"></span></div>
+            </div>
+            <div class="pf-toolbar">
+              <div class="pf-tag pf-tag--scene" id="act2SceneTag">一对一 · 新客破冰</div>
+              <div class="pf-tag pf-tag--mode">深度思考</div>
+              <div class="pf-toolbar-spacer"></div>
+              <button class="pf-send"><svg viewBox="0 0 24 24" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+            </div>
+          </div>
+          <div class="pf-result" id="act2Result">
+            <div class="pf-result-bubble">
+              <div class="pf-result-text" id="act2ResultText"></div>
+            </div>
+            <div class="pf-result-actions" id="act2Actions">
+              <button class="pf-action-btn"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>复制</button>
+              <button class="pf-action-btn"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>收藏</button>
+              <button class="pf-action-btn"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg>反馈</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ACT 3 — THE DEPTH ══════════ -->
+<section class="act3" id="act3">
+  <div class="act3-container">
+    <div class="act3-header">
+      <div class="eyebrow rv">13 Scenarios</div>
+      <h2 class="rv rv-d1">不止一个场景<br/>而是你的全部日常</h2>
+      <p class="rv rv-d2">从第一句破冰，到每天的朋友圈，再到社群里的每次互动</p>
+    </div>
+
+    <div class="act3-scroll">
+      <div class="act3-sticky">
+        <div class="demo-panel">
+          <div class="demo-bar"><div class="demo-dot"></div><span class="demo-label" id="demoLabel">一对一 · 新客破冰</span></div>
+          <div class="demo-body" id="demoBody"></div>
+        </div>
+      </div>
+
+      <div class="act3-scenes">
+        <div class="scene-block active" data-scene="0">
+          <div class="scene-inner">
+            <div class="scene-cat">一对一私聊</div>
+            <div class="scene-title">每一次对话<br/>都是精准触达</div>
+            <div class="scene-desc">从新客破冰到沉默唤醒，AI 帮你构建完整的客户沟通链路。话术有温度、有策略、有转化力。</div>
+            <div class="scene-tags"><span class="scene-tag">新客破冰</span><span class="scene-tag">日常养熟</span><span class="scene-tag">活动促单</span><span class="scene-tag">售后关怀</span><span class="scene-tag">沉默唤醒</span></div>
+          </div>
+        </div>
+
+        <div class="scene-block" data-scene="1">
+          <div class="scene-inner">
+            <div class="scene-cat">朋友圈运营</div>
+            <div class="scene-title">朋友圈不是广告位<br/>是人设展台</div>
+            <div class="scene-desc">用"朋友推荐"取代"硬广轰炸"。从人设打造到种草引导，让每一条朋友圈都有互动欲望。</div>
+            <div class="scene-tags"><span class="scene-tag">人设打造</span><span class="scene-tag">软性种草</span><span class="scene-tag">客户反馈</span><span class="scene-tag">内容规划</span></div>
+          </div>
+        </div>
+
+        <div class="scene-block" data-scene="2">
+          <div class="scene-inner">
+            <div class="scene-cat">社群运营</div>
+            <div class="scene-title">让"死群"变成<br/>活跃的转化阵地</div>
+            <div class="scene-desc">日常互动、福利发放、话题讨论、活动预告——让社群不再沉默，让每一次运营都有回响。</div>
+            <div class="scene-tags"><span class="scene-tag">日常互动</span><span class="scene-tag">活动预告</span><span class="scene-tag">福利发放</span><span class="scene-tag">话题讨论</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ACT 4 — THE PROOF ══════════ -->
+<section class="act4" id="act4">
+  <div class="act4-container">
+    <div class="act4-numbers">
+      <div class="act4-stat rv">
+        <div class="act4-num"><span class="counter" data-target="80">0</span><span class="pct">%</span></div>
+        <div class="act4-unit">话术编写时间节省</div>
+      </div>
+      <div class="act4-stat rv rv-d2">
+        <div class="act4-num"><span class="counter" data-target="10">0</span><span class="pct">x</span></div>
+        <div class="act4-unit">创意产出效率</div>
+      </div>
+      <div class="act4-stat rv rv-d4">
+        <div class="act4-num"><span class="counter" data-target="30">0</span><span class="pct">s</span></div>
+        <div class="act4-unit">从需求到可用话术</div>
+      </div>
+    </div>
+
+    <div class="act4-divider rv"></div>
+
+    <!-- 3 Testimonial Cards -->
+    <div class="act4-cards">
+      <div class="act4-card rv rv-d1">
+        <div class="act4-card-stars">★★★★★</div>
+        <div class="act4-card-text">以前每天花两小时想文案，现在十分钟搞定一天的量。最惊喜的是它真的懂我的产品——不是那种一看就是 AI 写的东西。</div>
+        <div class="act4-card-author">
+          <div class="act4-card-avatar act4-card-avatar--1">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="40" fill="#f0eeff"/>
+              <circle cx="40" cy="34" r="16" fill="#ddd6fe"/>
+              <ellipse cx="40" cy="70" rx="22" ry="16" fill="#ddd6fe"/>
+              <circle cx="33" cy="31" r="2.5" fill="#4c1d95"/>
+              <circle cx="47" cy="31" r="2.5" fill="#4c1d95"/>
+              <path d="M35 38 Q40 42 45 38" stroke="#4c1d95" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M24 22 Q32 14 42 20" stroke="#6366f1" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M38 20 Q48 14 56 22" stroke="#6366f1" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="act4-card-info">
+            <div class="act4-card-name">林小婉</div>
+            <div class="act4-card-role">护肤品牌私域运营</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="act4-card rv rv-d3">
+        <div class="act4-card-stars">★★★★★</div>
+        <div class="act4-card-text">社群从死气沉沉变成天天有人聊天。用亲启生成的话题和福利文案，群互动率翻了 3 倍，省心太多了。</div>
+        <div class="act4-card-author">
+          <div class="act4-card-avatar act4-card-avatar--2">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="40" fill="#ecfdf5"/>
+              <circle cx="40" cy="34" r="16" fill="#a7f3d0"/>
+              <ellipse cx="40" cy="70" rx="22" ry="16" fill="#a7f3d0"/>
+              <circle cx="33" cy="31" r="2.5" fill="#064e3b"/>
+              <circle cx="47" cy="31" r="2.5" fill="#064e3b"/>
+              <path d="M34 37 Q40 41 46 37" stroke="#064e3b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <rect x="26" y="16" width="28" height="6" rx="3" fill="#34d399"/>
+              <path d="M30 16 L32 10 L36 16" fill="#34d399"/>
+              <path d="M44 16 L48 10 L50 16" fill="#34d399"/>
+            </svg>
+          </div>
+          <div class="act4-card-info">
+            <div class="act4-card-name">张磊</div>
+            <div class="act4-card-role">母婴社群主理人</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="act4-card rv rv-d5">
+        <div class="act4-card-stars">★★★★★</div>
+        <div class="act4-card-text">最喜欢多轮打磨功能，一条文案可以不断调整语气和策略。说"更亲切"它真的就更亲切了，比我自己写的好太多。</div>
+        <div class="act4-card-author">
+          <div class="act4-card-avatar act4-card-avatar--3">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="40" fill="#fff7ed"/>
+              <circle cx="40" cy="34" r="16" fill="#fed7aa"/>
+              <ellipse cx="40" cy="70" rx="22" ry="16" fill="#fed7aa"/>
+              <circle cx="33" cy="31" r="2.5" fill="#7c2d12"/>
+              <circle cx="47" cy="31" r="2.5" fill="#7c2d12"/>
+              <path d="M35 38 Q40 43 45 38" stroke="#7c2d12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M22 26 Q28 10 40 18 Q52 10 58 26" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="act4-card-info">
+            <div class="act4-card-name">陈雨晴</div>
+            <div class="act4-card-role">美妆个体微商</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ACT 5 — THE CALL ══════════ -->
+<section class="act5" id="act5">
+  <div class="act5-container">
+    <div class="act5-header rv">
+      <h2>你的下一条话术<br/>交给亲启</h2>
+      <p>选一个场景试试，亲启现在就帮你写</p>
+    </div>
+
+    <!-- Scenario quick chips -->
+    <div class="try-scenes rv rv-d1">
+      <button class="try-scene-chip active" data-prompt="帮我写一条新客户破冰话术，我卖的是手工护肤品，客户是 25-35 岁注重天然成分的女性">💬 新客破冰</button>
+      <button class="try-scene-chip" data-prompt="帮我写一条朋友圈种草文案，分享一款我自用的手工冷制皂，要自然不像广告">📱 朋友圈种草</button>
+      <button class="try-scene-chip" data-prompt="帮我写一条社群福利活动文案，月末宠粉抽奖，奖品是我们的明星产品">👥 社群福利</button>
+      <button class="try-scene-chip" data-prompt="帮我写一条唤醒话术，有个老客户 30 天没联系了，之前买过精华液">🔔 沉默唤醒</button>
+    </div>
+
+    <div class="try-box rv rv-d2">
+      <textarea class="try-input" id="tryInput" placeholder="描述你的私域运营需求，或点击上方场景快速体验…" rows="3"></textarea>
+      <div class="try-toolbar">
+        <span class="try-hint">亲启会自动匹配最佳话术策略</span>
+        <button class="try-btn" id="tryBtn" onclick="handleTryGenerate()">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span class="spinner"></span>
+          生成话术
+        </button>
+      </div>
+    </div>
+
+    <div class="try-output" id="tryOutput">
+      <div class="try-output-bubble">
+        <div class="try-output-text" id="tryOutputText"></div>
+      </div>
+      <div class="try-output-actions" id="tryOutputActions">
+        <button class="try-cta-main" onclick="window.location.href='/'">注册解锁全部 13 个场景 →</button>
+        <button class="try-cta-secondary" onclick="resetTry()">换个场景再试</button>
+      </div>
+    </div>
+
+    <div class="act5-note rv rv-d3">无需注册 · 每天可免费试用 3 次 · 覆盖一对一 / 朋友圈 / 社群 13 个场景</div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">亲启 QinQi</div>
+    <div class="footer-links">
+      <a href="#">产品</a>
+      <a href="#">定价</a>
+      <a href="#">帮助</a>
+      <a href="#">隐私</a>
+    </div>
+    <div class="footer-copy">© 2025 亲启 QinQi</div>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   SCROLL REVEAL
+   ══════════════════════════════════════════════════════════ */
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('vis'); revealObs.unobserve(e.target); }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.rv').forEach(el => revealObs.observe(el));
+
+/* ══════════════════════════════════════════════════════════
+   NAV SCROLL
+   ══════════════════════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', scrollY > 60);
+}, { passive: true });
+
+/* ══════════════════════════════════════════════════════════
+   ACT 2 — TYPING + GENERATION ANIMATION
+   ══════════════════════════════════════════════════════════ */
+const act2Prompt = "帮我写一条新客户破冰话术，针对敏感肌宝妈群体";
+const act2Response = `👋 Hi～看到你也关注了氨基酸洗面奶，握手！我自己也是敏感肌，用了大半年真心推荐～
+
+💡 很多姐妹用皂基洗完脸都紧绷，换了氨基酸之后终于不用疯狂补水了，温和到孕期都能用
+
+🤝 我们现在有 2000 多位回购姐妹，好评率 97.8%，不是自卖自夸哈～随手截几个给你看
+
+🎯 这两天新朋友有个小体验装，9.9 元试用。觉得合适再说，不强推～`;
+
+let act2Started = false;
+
+const act2Obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !act2Started) {
+      act2Started = true;
+      setTimeout(() => runAct2Animation(), 800);
+    }
+  });
+}, { threshold: 0.3 });
+act2Obs.observe(document.querySelector('.product-frame'));
+
+async function runAct2Animation() {
+  const typedEl = document.getElementById('act2TypedText');
+  const caretEl = document.getElementById('act2Caret');
+  const resultEl = document.getElementById('act2Result');
+  const resultTextEl = document.getElementById('act2ResultText');
+  const actionsEl = document.getElementById('act2Actions');
+  
+  // Phase 1: Type the prompt
+  for (let i = 0; i < act2Prompt.length; i++) {
+    typedEl.textContent = act2Prompt.slice(0, i + 1);
+    await sleep(45 + Math.random() * 35);
+  }
+  
+  await sleep(600);
+  caretEl.style.display = 'none';
+  
+  // Phase 2: Show result area
+  await sleep(400);
+  resultEl.classList.add('show');
+  
+  // Phase 3: Type the response with natural rhythm
+  await sleep(300);
+  const chars = [...act2Response];
+  let displayed = '';
+  for (let i = 0; i < chars.length; i++) {
+    displayed += chars[i];
+    resultTextEl.innerHTML = displayed + '<span class="pf-caret" style="display:inline-block"></span>';
+    
+    // Natural rhythm: pause longer after emoji lines
+    let delay = 18 + Math.random() * 12;
+    if (chars[i] === '\n') delay = 280 + Math.random() * 120;
+    else if ('。！？～'.includes(chars[i])) delay = 80 + Math.random() * 40;
+    
+    await sleep(delay);
+  }
+  
+  // Remove caret from result
+  resultTextEl.textContent = act2Response;
+  
+  // Phase 4: Show action buttons
+  await sleep(300);
+  actionsEl.classList.add('show');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ══════════════════════════════════════════════════════════
+   ACT 3 — SCROLL-DRIVEN SCENE SWITCHING
+   ══════════════════════════════════════════════════════════ */
+const sceneDemoData = [
+  {
+    label: '一对一 · 新客破冰',
+    lines: [
+      '👋 Hi～看到你也在关注手工皂，我自己做了三年了，每一块都是纯天然原料～',
+      '💡 很多姐妹反馈用了之后皮肤不干不紧绷，我家主打的是冷制工艺，营养保留更完整',
+      '🤝 给你看几个老客户的反馈，都是用了半年以上的回头客～',
+      '🎯 新朋友我都会送一块试用装，觉得好再回购，完全不强推哈'
+    ]
+  },
+  {
+    label: '朋友圈 · 软性种草',
+    lines: [
+      '🌿 今天拆了一块放了 45 天的冷制皂，切开那一刻真的太治愈了…',
+      '📸 配图建议：木质桌面上切开的手工皂横截面特写，旁边放一小束干花，自然光',
+      '💬 互动引导：你们有没有对"手工"这件事上瘾的？我已经从皂到蜡烛到香薰了…',
+      '⏰ 最佳发布：周末上午 10-11 点，大家刷朋友圈的悠闲时段'
+    ]
+  },
+  {
+    label: '社群 · 福利发放',
+    lines: [
+      '🎁 姐妹们！月末宠粉时间到～这次给咱们群的专属福利，外面买不到！',
+      '📝 超简单：群里扣"1"就能参与抽奖，3位幸运儿各得限定皂礼盒一份！',
+      '⏰ 限时 24 小时，明晚 8 点准时开奖～记得定个闹钟',
+      '❤️ 感谢大家一路支持，这个群的每一位都是我的 VIP 💕'
+    ]
+  }
+];
+
+let currentScene = 0;
+const sceneBlocks = document.querySelectorAll('.scene-block');
+
+const sceneObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = parseInt(e.target.dataset.scene);
+      if (idx !== currentScene) {
+        currentScene = idx;
+        updateScene(idx);
+      }
+      sceneBlocks.forEach(b => b.classList.toggle('active', parseInt(b.dataset.scene) === idx));
+    }
+  });
+}, { threshold: 0.5, rootMargin: '-20% 0px -20% 0px' });
+sceneBlocks.forEach(b => sceneObs.observe(b));
+
+function updateScene(idx) {
+  const data = sceneDemoData[idx];
+  const label = document.getElementById('demoLabel');
+  const body = document.getElementById('demoBody');
+  
+  label.textContent = data.label;
+  body.innerHTML = '';
+  
+  data.lines.forEach((line, i) => {
+    const div = document.createElement('div');
+    div.className = 'demo-line';
+    div.textContent = line;
+    body.appendChild(div);
+    setTimeout(() => div.classList.add('typed'), 150 + i * 200);
+  });
+}
+
+// Initialize first scene
+updateScene(0);
+
+/* ══════════════════════════════════════════════════════════
+   ACT 4 — COUNTER ANIMATION
+   ══════════════════════════════════════════════════════════ */
+const counters = document.querySelectorAll('.counter');
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      const dur = 2000;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      counterObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObs.observe(c));
+
+/* ══════════════════════════════════════════════════════════
+   ACT 5 — INTERACTIVE GENERATION (方案 B)
+   ══════════════════════════════════════════════════════════ */
+
+// Scenario chip click handler
+document.querySelectorAll('.try-scene-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.try-scene-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.getElementById('tryInput').value = chip.dataset.prompt;
+    document.getElementById('tryInput').focus();
+  });
+});
+
+const tryResponses = [
+  {
+    keywords: ['破冰', '新客', '新', '加好友', '打招呼'],
+    text: `👋 Hi～刚看到你关注了咱家，真开心！我是小X，平时就爱捣鼓这些好物～
+
+💡 很多姐妹一开始也是抱着试试的心态，结果用了之后直接成了铁粉哈哈
+
+🤝 我做这个已经三年了，口碑都是一个带一个攒起来的，随时可以看真实反馈
+
+🎯 新朋友我都会准备个小惊喜，感兴趣的话我给你看看？不买也完全没关系～`
+  },
+  {
+    keywords: ['朋友圈', '种草', '安利', '推荐'],
+    text: `🌿 终于找到一个可以闭眼入的好物了……犹豫了好久，今天必须安利给你们
+
+用了一周最直观的感受：确实不一样。之前试过的要么太温和没效果，要么太猛受不了，这个刚刚好。
+
+📸 配图建议：产品平放在浅色棉麻布上，搭配绿植，用自然光从侧面打，拍出质感
+
+💬 结尾互动：「你们最近有发现什么好用的吗？评论区分享一下呀」`
+  },
+  {
+    keywords: ['社群', '群', '互动', '活动', '福利'],
+    text: `☀️ 早安呀各位～新的一天从一个小互动开始！
+
+今天想问大家一个问题：你是从什么时候开始关注「成分」的？是踩了坑之后，还是被谁种草了？
+
+我先说——我是因为过敏去了医院，医生跟我说要看成分表，从此打开了新世界的大门 😂
+
+💬 来聊聊吧～说出你的故事，今天最走心的回复送一份小礼物 🎁`
+  },
+  {
+    keywords: ['唤醒', '沉默', '没联系', '流失', '不回'],
+    text: `👋 好久不见呀～最近忙不？突然想到你，就来打个招呼
+
+💡 对了，你上次买的那款精华液还在用吗？最近我们升级了配方，老客户反馈说质地更清爽了
+
+🎁 正好这个月有个老朋友专属福利——你这边有一张 8 折券，我给你留着了，不用也没关系哈
+
+😊 有什么需要随时找我，别客气～`
+  }
+];
+
+const defaultResponse = `👋 根据你的需求，这里有一套私域话术参考：
+
+💡 先找共鸣——找到你和客户的共同点，用微信聊天的语气拉近距离，不要用"尊敬的客户"
+
+🤝 再给价值——不是推销产品，而是像朋友分享好物："我自己用了真心推荐"比"限时促销"有效 10 倍
+
+🎯 最后留台阶——"感兴趣的话我给你看看？"比"快来下单"转化率高 3 倍
+
+✨ 注册后可以绑定你的产品资料，AI 会为你的品牌定制每一句话术`;
+
+function handleTryGenerate() {
+  const input = document.getElementById('tryInput').value.trim();
+  if (!input) {
+    document.getElementById('tryInput').focus();
+    return;
+  }
+  
+  const btn = document.getElementById('tryBtn');
+  const output = document.getElementById('tryOutput');
+  const textEl = document.getElementById('tryOutputText');
+  const actionsEl = document.getElementById('tryOutputActions');
+  
+  btn.classList.add('loading');
+  output.classList.remove('show');
+  actionsEl.classList.remove('show');
+  
+  // Match response
+  let response = defaultResponse;
+  for (const r of tryResponses) {
+    if (r.keywords.some(kw => input.includes(kw))) {
+      response = r.text;
+      break;
+    }
+  }
+  
+  // Simulate delay then stream
+  setTimeout(async () => {
+    btn.classList.remove('loading');
+    output.style.display = 'block';
+    output.classList.add('show');
+    
+    // Stream the response
+    const chars = [...response];
+    let displayed = '';
+    for (let i = 0; i < chars.length; i++) {
+      displayed += chars[i];
+      textEl.innerHTML = displayed + '<span class="try-output-caret"></span>';
+      
+      let delay = 15 + Math.random() * 10;
+      if (chars[i] === '\n') delay = 180 + Math.random() * 80;
+      else if ('。！？～'.includes(chars[i])) delay = 60 + Math.random() * 30;
+      
+      await sleep(delay);
+    }
+    
+    textEl.textContent = response;
+    
+    setTimeout(() => actionsEl.classList.add('show'), 300);
+  }, 1200);
+}
+
+function resetTry() {
+  document.getElementById('tryInput').value = '';
+  document.getElementById('tryOutput').style.display = 'none';
+  document.getElementById('tryOutput').classList.remove('show');
+  document.getElementById('tryOutputActions').classList.remove('show');
+  document.querySelectorAll('.try-scene-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('tryInput').focus();
+}
+
+// Enter key to submit
+document.getElementById('tryInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleTryGenerate();
+  }
+});
+</script>
+</body>
+</html>
